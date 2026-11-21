@@ -4,23 +4,19 @@ Unit Tests for BOM Parser
 Validates candidate regex filtering, whole-page coordinate remapping, phantom designator rejection, specification extraction, and full pipeline execution with BOMTableParser.
 """
 
-import sys
-from pathlib import Path
 import numpy as np
-
-sys.path.append(str(Path(__file__).parent.parent))
 
 from src.layout.bom_parser import (
     BOMTableParser,
-    BOMParser,
     is_spec_unit,
     extract_specification_fields,
 )
 from src.layout.refdes_expander import expand_refdes_token
+from src.ocr_engine.base import BaseOCREngine
 from src.layout import BOMTableParser as ExportedBOMTableParser
 
-class MockOCREngine:
-    """ Mock OCR engine returning pre-defined text boxes for testing."""
+class MockOCREngine(BaseOCREngine):
+    """ OCR engine returning pre-defined text boxes, with the interface of the real engines."""
 
     def __init__(self, mock_results):
         """ Initialize mock engine with fixture detections.
@@ -30,7 +26,11 @@ class MockOCREngine:
         """
         self.mock_results = mock_results
 
-    def recognize(self, image):
+    def read_text(self, crop_img):
+        """ Not used by the parser."""
+        return "", 0.0
+
+    def extract_text_boxes(self, image):
         """ Return canned bounding boxes regardless of input pixels.
 
         Args:
@@ -39,9 +39,6 @@ class MockOCREngine:
         """
         return self.mock_results
 
-def test_bom_table_parser_alias():
-    """ Verify that BOMParser is an alias to BOMTableParser for backward compatibility."""
-    assert BOMParser is BOMTableParser
     assert ExportedBOMTableParser is BOMTableParser
 
 def test_is_valid_refdes_token_positives():

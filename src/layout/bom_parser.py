@@ -177,11 +177,11 @@ class BOMTableParser:
           - col_x1 (int) : Left boundary pixel coordinate of the column relative to the full page.
           - page_dimensions (tuple) : Full page height and width integers (img_h, img_w).
           - page_number (int) : 1-based page index.
-          - ocr_engine (object) : OCR engine instance providing recognize() method.
+          - ocr_engine (BaseOCREngine) : OCR engine; its extract_text_boxes() reads the column.
         Returns: List of BOMItem instances extracted from this column.
         """
         img_h, img_w = page_dimensions
-        raw_detections = ocr_engine.recognize(col_crop)
+        raw_detections = ocr_engine.extract_text_boxes(col_crop)
 
         # Merge horizontally split tokens caused by wide kerning gaps
         clean_detections = coalesce_adjacent_tokens(
@@ -245,7 +245,7 @@ class BOMTableParser:
         Args:
           - image (np.ndarray) : Source page image array.
           - page_number (int) : 1-based page index.
-          - ocr_engine (object) : OCR engine instance providing recognize() method.
+          - ocr_engine (BaseOCREngine) : OCR engine; its extract_text_boxes() reads the column.
         Returns: List of BOMItem instances across all detected columns.
         """
         img_h, img_w = image.shape[:2]
@@ -278,7 +278,7 @@ class BOMTableParser:
 
         Args:
           - pages_dict (dict) : Mapping of page numbers (int) to image arrays (np.ndarray).
-          - ocr_engine (object) : OCR engine instance.
+          - ocr_engine (BaseOCREngine) : OCR engine.
         Returns: Consolidated list of all extracted BOMItem instances.
         """
         all_items = []
@@ -287,9 +287,3 @@ class BOMTableParser:
             items = self.parse_page(page_img, page_num, ocr_engine)
             all_items.extend(items)
         return all_items
-
-    def parse_page_dynamic(self, image, page_number, ocr_engine):
-        """ Backward compatible alias for parse_page."""
-        return self.parse_page(image, page_number, ocr_engine)
-
-BOMParser = BOMTableParser

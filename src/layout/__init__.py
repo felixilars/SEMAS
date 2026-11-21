@@ -9,7 +9,6 @@ from src.layout.token_coalescer import coalesce_adjacent_tokens
 from src.layout.refdes_expander import expand_refdes_token
 from src.layout.bom_parser import (
     BOMTableParser,
-    BOMParser,
     is_spec_unit,
     extract_specification_fields,
 )
@@ -19,7 +18,6 @@ __all__ = [
     "coalesce_adjacent_tokens",
     "expand_refdes_token",
     "BOMTableParser",
-    "BOMParser",
     "is_spec_unit",
     "extract_specification_fields",
 ]
