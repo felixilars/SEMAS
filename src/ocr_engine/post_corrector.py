@@ -1,37 +1,19 @@
 """
 OCR Post-Correction and Lexicon Cross-Matching Engine
 ======================================================
-Resolves raw OCR noisy tokens against dynamic manual lexicons (D_BOM) using weighted Levenshtein distance with optical confusion penalties
-and a 3-tier Human-in-the-Loop (HITL) triage system.
+Matches OCR text against the RefDes of the parts list (lexicon D_BOM) with a weighted Levenshtein distance, then sorts each match into auto-linked, review queue or unresolved.
 """
 
-
+# Substitution cost of characters a scan or the OCR often swaps; any other substitution costs 1
 OPTICAL_CONFUSION_COSTS = {
-    # Extreme optical confusion pairs (cost = 0.15)
-    frozenset(["O", "0"]): 0.15,
-    frozenset(["I", "1"]): 0.15,
-    frozenset(["l", "1"]): 0.15,
-    frozenset(["I", "l"]): 0.15,
-    frozenset(["S", "5"]): 0.15,
-    frozenset(["s", "5"]): 0.15,
-    frozenset(["Z", "2"]): 0.15,
-    frozenset(["z", "2"]): 0.15,
-    frozenset(["B", "8"]): 0.15,
-    frozenset(["G", "6"]): 0.15,
-
-    # Moderate optical confusion pairs (cost = 0.35)
-    frozenset(["D", "0"]): 0.35,
-    frozenset(["C", "G"]): 0.35,
-    frozenset(["U", "V"]): 0.35,
-    frozenset(["V", "Y"]): 0.35,
-    frozenset(["E", "F"]): 0.35,
-    frozenset(["P", "R"]): 0.35,
-    frozenset(["B", "3"]): 0.35,
-    frozenset(["A", "4"]): 0.35,
+    frozenset("O0"): 0.15, frozenset("I1"): 0.15, frozenset("S5"): 0.15, frozenset("Z2"): 0.15,
+    frozenset("B8"): 0.15, frozenset("G6"): 0.15,
+    frozenset("D0"): 0.35, frozenset("CG"): 0.35, frozenset("UV"): 0.35, frozenset("VY"): 0.35,
+    frozenset("EF"): 0.35, frozenset("PR"): 0.35, frozenset("B3"): 0.35, frozenset("A4"): 0.35,
 }
 
-# Recognized multi-letter component prefixes
-MULTI_LETTER_PREFIXES = ("IC", "VR", "RV", "TR", "ZD", "SW", "PL", "CN", "TP", "CR", "FS", "TH")
+# Added when the first characters name different component families (IC12 against C12)
+FAMILY_CHANGE_COST = 2.5
 
 def split_refdes_and_spec(raw_text):
     """ Separate attached electrical spec or value from reference designator.
@@ -67,75 +49,34 @@ def split_refdes_and_spec(raw_text):
     spec_value = " ".join(tokens[1:]).strip()
     return refdes, (spec_value if spec_value else None)
 
-def extract_prefix(refdes_token):
-    """ Extract canonical component family prefix from reference designator.
+def substitution_cost(c1, c2):
+    """ Cost of replacing one character by another.
 
     Args:
-      - refdes_token (str) : Reference designator string (e.g. 'R101', 'IC402', 'RO1').
-    Returns: Canonical component family prefix string in uppercase.
+      - c1 (str) : Character of the OCR text.
+      - c2 (str) : Character of the lexicon entry.
+    Returns: 0 for the same character, the confusion cost for a listed pair, 1 otherwise.
     """
-    if not refdes_token:
-        return ""
-
-    upper = refdes_token.upper()
-    for multi in MULTI_LETTER_PREFIXES:
-        if upper.startswith(multi):
-            return multi
-
-    # Return primary leading alphabetic family letter
-    for char in upper:
-        if char.isalpha():
-            return char
-    return ""
+    return 0.0 if c1 == c2 else OPTICAL_CONFUSION_COSTS.get(frozenset((c1, c2)), 1.0)
 
 def compute_weighted_levenshtein(s1, s2):
-    """ Compute weighted edit distance with optical confusion penalties.
+    """ Edit distance where optical confusions are cheap and a change of component family is expensive.
 
     Args:
-      - s1 (str) : First string (OCR candidate).
-      - s2 (str) : Second string (lexicon target).
-    Returns: Float weighted edit distance.
+      - s1 (str) : OCR text, uppercase.
+      - s2 (str) : Lexicon entry, uppercase.
+    Returns: Distance as a float; FAMILY_CHANGE_COST is added when the first characters differ and are not an optical confusion.
     """
-    if s1 == s2:
-        return 0.0
-
-    len1 = len(s1)
-    len2 = len(s2)
-
-    # Matrix initialization
-    dp = [[0.0 for _ in range(len2 + 1)] for _ in range(len1 + 1)]
-
-    for i in range(len1 + 1):
-        dp[i][0] = float(i)
-    for j in range(len2 + 1):
-        dp[0][j] = float(j)
-
-    for i in range(1, len1 + 1):
-        c1 = s1[i - 1]
-        for j in range(1, len2 + 1):
-            c2 = s2[j - 1]
-
-            if c1 == c2:
-                sub_cost = 0.0
-            else:
-                pair = frozenset([c1, c2])
-                sub_cost = OPTICAL_CONFUSION_COSTS.get(pair, 1.0)
-
-            del_cost = dp[i - 1][j] + 1.0
-            ins_cost = dp[i][j - 1] + 1.0
-            match_cost = dp[i - 1][j - 1] + sub_cost
-
-            dp[i][j] = min(del_cost, ins_cost, match_cost)
-
-    base_dist = dp[len1][len2]
-
-    # Prefix mismatch penalty
-    prefix1 = extract_prefix(s1)
-    prefix2 = extract_prefix(s2)
-    if prefix1 and prefix2 and prefix1 != prefix2:
-        base_dist = base_dist + 2.5
-
-    return base_dist
+    previous = [float(j) for j in range(len(s2) + 1)]
+    for i, c1 in enumerate(s1, 1):
+        current = [float(i)]
+        for j, c2 in enumerate(s2, 1):
+            current.append(min(previous[j] + 1.0, current[j - 1] + 1.0, previous[j - 1] + substitution_cost(c1, c2)))
+        previous = current
+    distance = previous[-1]
+    if s1 and s2 and substitution_cost(s1[0], s2[0]) == 1.0:
+        distance += FAMILY_CHANGE_COST
+    return distance
 
 class CorrectionResult:
     """ Container for reference designator post-correction outcome."""
@@ -163,23 +104,6 @@ class CorrectionResult:
         self.confidence = confidence
         self.candidates = candidates
 
-    def to_dict(self):
-        """ Convert result to standard dictionary.
-
-        Args: None.
-        Returns: Dictionary representation of correction result.
-        """
-        return {
-            "raw_text": self.raw_text,
-            "extracted_refdes": self.extracted_refdes,
-            "spec_value": self.spec_value,
-            "resolved_refdes": self.resolved_refdes,
-            "status": self.status,
-            "distance": round(self.distance, 3),
-            "confidence": round(self.confidence, 3),
-            "candidates": [(cand[0], round(cand[1], 3)) for cand in self.candidates],
-        }
-
 class PostCorrector:
     """ Resolves OCR text against dynamic manual lexicons with 3-tier HITL triage."""
 
@@ -197,30 +121,18 @@ class PostCorrector:
         self.review_threshold = review_threshold
         self.margin_threshold = margin_threshold
 
-        self.lexicon = set()
-        self.prefix_index = {}
+        self.lexicon = []
         if lexicon:
             self.set_lexicon(lexicon)
 
     def set_lexicon(self, lexicon_items):
-        """ Update dynamic lexicon index.
+        """ Replace the lexicon.
 
         Args:
-          - lexicon_items (iterable) : Collection of valid reference designator strings.
+          - lexicon_items (iterable) : RefDes of the parts list.
         Returns: None.
         """
-        self.lexicon = set()
-        self.prefix_index = {}
-
-        for item in lexicon_items:
-            clean = str(item).strip().upper()
-            if not clean:
-                continue
-            self.lexicon.add(clean)
-            p = extract_prefix(clean)
-            if p not in self.prefix_index:
-                self.prefix_index[p] = []
-            self.prefix_index[p].append(clean)
+        self.lexicon = sorted(set(str(item).strip().upper() for item in lexicon_items) - {""})
 
     def resolve(self, raw_text):
         """ Resolve noisy OCR text against the dynamic lexicon.
@@ -248,28 +160,9 @@ class PostCorrector:
                 raw_text, clean_ref, spec_val, clean_ref, "UNRESOLVED", 0.0, 0.5, []
             )
 
-        # 2. Candidate generation
-        cand_pool = []
-        p = extract_prefix(clean_ref)
-
-        # Prioritize matching prefix partition first
-        if p in self.prefix_index:
-            cand_pool.extend(self.prefix_index[p])
-
-        # If prefix partition is empty or small, expand to entire lexicon
-        if len(cand_pool) < 5:
-            for item in self.lexicon:
-                if item not in cand_pool:
-                    cand_pool.append(item)
-
-        # 3. Compute weighted Levenshtein distances
-        scored = []
-        for target in cand_pool:
-            dist = compute_weighted_levenshtein(clean_ref, target)
-            scored.append((target, dist))
-
-        scored.sort(key=lambda x: x[1])
-        top_candidates = scored[:5]
+        # 2. Rank the whole lexicon; equal distances are ordered by name so the result never depends on input order
+        scored = sorted(((compute_weighted_levenshtein(clean_ref, target), target) for target in self.lexicon))
+        top_candidates = [(target, dist) for dist, target in scored[:5]]
 
         best_target, best_dist = top_candidates[0]
         second_dist = top_candidates[1][1] if len(top_candidates) > 1 else 99.0
@@ -277,7 +170,7 @@ class PostCorrector:
         # Compute confidence: inverse normalized distance
         conf = max(0.0, min(1.0, 1.0 - (best_dist / max(1.0, float(len(clean_ref))))))
 
-        # 4. 3-Tier HITL Triage
+        # 3. Triage
         margin = second_dist - best_dist
         if best_dist <= self.auto_threshold and margin >= self.margin_threshold:
             status = "AUTO_LINKED"
@@ -289,26 +182,3 @@ class PostCorrector:
         return CorrectionResult(
             raw_text, clean_ref, spec_val, best_target, status, best_dist, conf, top_candidates
         )
-
-    def process_predictions(self, pred_boxes):
-        """ Post-correct a list of predicted component boxes in place.
-
-        Args:
-          - pred_boxes (list) : List of prediction dictionaries with 'text' field.
-        Returns: List of enriched prediction dictionaries with correction results.
-        """
-        results = []
-        for pred in pred_boxes:
-            raw_text = pred.get("text", "")
-            corr = self.resolve(raw_text)
-
-            enriched = dict(pred)
-            enriched["raw_ocr_text"] = raw_text
-            enriched["text"] = corr.resolved_refdes if corr.status in ["AUTO_LINKED", "REVIEW_QUEUE"] else corr.extracted_refdes
-            enriched["spec_value"] = corr.spec_value
-            enriched["correction_status"] = corr.status
-            enriched["correction_dist"] = corr.distance
-            enriched["correction_conf"] = corr.confidence
-            results.append(enriched)
-
-        return results
