@@ -1,9 +1,7 @@
 """
 Ground Truth Data Contract
 ==========================
-Pydantic v2 models and loader for the per-manual ground truth files stored in
-data/ground_truth/<manual_id>.json. Boxes are [x1, y1, x2, y2] in pixels of the
-300 DPI page images; page numbers are 1-based.
+Pydantic v2 models and loader for the per-manual ground truth files stored in data/ground_truth/<manual_id>.json. Boxes are [x1, y1, x2, y2] in pixels of the 300 DPI page images; page numbers are 1-based.
 """
 
 from __future__ import annotations

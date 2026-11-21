@@ -60,3 +60,14 @@ def test_graph_save_and_load(tmp_path):
     graph.add_occurrence(occurrence("R1", "bom", page=7))
     graph.save_json(tmp_path / "graph.json")
     assert ManualGraph.load_json(tmp_path / "graph.json") == graph
+
+def test_bom_rows_build_the_lexicon():
+    """ Each parts list row becomes a parts list occurrence; the first row gives the specifications."""
+    graph = ManualGraph(manual_id="Demo", device_model="Demo")
+    box = BBox(x1=0.1, y1=0.1, x2=0.2, y2=0.12)
+    graph.add_bom_item(BOMItem(ref_des="R2", page_number=7, bbox=box, value="47k"))
+    graph.add_bom_item(BOMItem(ref_des="R2", page_number=8, bbox=box, value="10k"))
+    graph.add_bom_item(BOMItem(ref_des="C1", page_number=7, bbox=box))
+    graph.add_occurrence(occurrence("Q9", "schematic"))
+    assert graph.lexicon() == ["C1", "R2"]
+    assert graph.entities["R2"].value == "47k" and len(graph.entities["R2"].occurrences["bom"]) == 2

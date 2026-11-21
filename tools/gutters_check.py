@@ -1,8 +1,7 @@
 """
 Dynamic Gutters Visual Diagnostic Script
 ========================================
-Applies vertical projection gutter detection across Sony, McIntosh, and Toshiba,
-drawing green boundaries around detected columns and saving debug visualizations.
+Applies vertical projection gutter detection across Sony, McIntosh, and Toshiba, drawing green boundaries around detected columns and saving debug visualizations.
 """
 
 import sys

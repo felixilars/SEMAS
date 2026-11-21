@@ -1,16 +1,11 @@
 """
 End-to-end Scoring
 ==================
-Scores a recognition graph against the ground truth of the same manual, with no help from
-the ground truth during recognition.
+Scores a recognition graph against the ground truth of the same manual, with no help from the ground truth during recognition.
 
 - Tri-sync candidate: component annotated in the parts list, the schematic and the PCB.
-- A candidate is linked when the graph entity of its RefDes has a parts list occurrence on
-  its parts list page, and an occurrence with IoU >= threshold on its schematic box and on
-  its PCB box (same page).
-- T_link = linked / candidates. Link precision = linked / entities of the graph found in the
-  three views. The boxes of the graph are page-normalized, those of the ground truth are in
-  pixels: they are compared after normalizing the ground truth box with the page size.
+- A candidate is linked when the graph entity of its RefDes has a parts list occurrence on its parts list page, and an occurrence with IoU >= threshold on its schematic box and on its PCB box (same page).
+- T_link = linked / candidates. Link precision = linked / entities of the graph found in the three views. The boxes of the graph are page-normalized, those of the ground truth are in pixels: they are compared after normalizing the ground truth box with the page size.
 
 Usage:
   python -m src.evaluation.evaluate_graph --manual Toshiba_SY_330 --graph <graph.json> --out <result.json>

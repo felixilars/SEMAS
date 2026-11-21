@@ -1,11 +1,8 @@
 """
 Evaluation Metrics
 ==================
-Box overlap, detection rates and one-to-one matching of predicted boxes with ground truth
-boxes. Boxes are [x1, y1, x2, y2] with x1 <= x2 and y1 <= y2, in the same coordinate
-system on both sides (pixels of the 300 DPI page for the ground truth).
+Box overlap, detection rates and one-to-one matching of predicted boxes with ground truth boxes. Boxes are [x1, y1, x2, y2] with x1 <= x2 and y1 <= y2, in the same coordinate system on both sides (pixels of the 300 DPI page for the ground truth).
 """
-
 
 def box_area(box):
     """ Area of a box.
@@ -19,7 +16,6 @@ def box_area(box):
     if x2 < x1 or y2 < y1:
         raise ValueError("Box corners are inverted: " + str(list(box)))
     return (x2 - x1) * (y2 - y1)
-
 
 def compute_iou(box_a, box_b):
     """ Intersection over union of two boxes.
@@ -37,7 +33,6 @@ def compute_iou(box_a, box_b):
     union = union_base - intersection
     return intersection / union if union > 0.0 else 0.0
 
-
 def precision_recall_f1(true_positives, false_positives, false_negatives):
     """ Rates from match counts.
 
@@ -51,7 +46,6 @@ def precision_recall_f1(true_positives, false_positives, false_negatives):
     recall = true_positives / max(1, true_positives + false_negatives)
     f1 = 2 * precision * recall / (precision + recall) if precision + recall > 0 else 0.0
     return precision, recall, f1
-
 
 def match_boxes(predictions, truths, iou_thresh):
     """ Match predicted boxes with truth boxes, one to one, largest overlap first.

@@ -1,0 +1,16 @@
+{
+  "manual_id": "Toshiba_SY_330",
+  "pages": [
+    7,
+    8
+  ],
+  "lexicon_size": 149,
+  "gt_with_parts_list": 148,
+  "recall_pct": 100.0,
+  "candidate_recall_pct": 100.0,
+  "precision_pct": 99.33,
+  "missing": [],
+  "not_in_gt": [
+    "D315"
+  ]
+}

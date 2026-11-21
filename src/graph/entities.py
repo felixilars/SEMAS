@@ -1,9 +1,7 @@
 """
 Data Model
 ==========
-Pydantic v2 models of the recognition results: boxes in page-normalized coordinates, parts
-list rows, occurrences of a RefDes in one view, and the graph that links the three views of
-a manual.
+Pydantic v2 models of the recognition results: boxes in page-normalized coordinates, parts list rows, occurrences of a RefDes in one view, and the graph that links the three views of a manual.
 """
 
 from pathlib import Path
@@ -159,6 +157,25 @@ class ManualGraph(BaseModel):
         entity = self.entities.setdefault(occurrence.ref_des, Entity(ref_des=occurrence.ref_des))
         entity.occurrences[occurrence.view].append(occurrence)
         return entity
+
+    def add_bom_item(self, item):
+        """ Add a parts list row as a parts list occurrence; the first row of a RefDes gives its specifications.
+
+        Args:
+          - item (BOMItem) : Row read by the parts list parser.
+        Returns: The Entity of the row's RefDes.
+        """
+        entity = self.add_occurrence(Occurrence(ref_des=item.ref_des, view="bom", page_number=item.page_number, bbox=item.bbox, raw_text=item.raw_description))
+        if not entity.value and not entity.tolerance and not entity.part_number:
+            entity.value, entity.tolerance, entity.part_number = item.value, item.tolerance, item.part_number
+        return entity
+
+    def lexicon(self):
+        """ RefDes listed in the parts list (D_BOM), the vocabulary the OCR corrections are matched against.
+
+        Returns: Sorted list of RefDes.
+        """
+        return sorted(r for r, entity in self.entities.items() if entity.occurrences["bom"])
 
     def save_json(self, path):
         """ Write the graph to a JSON file.
