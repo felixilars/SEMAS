@@ -47,7 +47,7 @@ def read_text(crop_img, engine="paddleocr"):
 
 
 from .post_corrector import (
-    CorrectionResult,
+    Correction,
     PostCorrector,
     compute_weighted_levenshtein,
     split_refdes_and_spec,
@@ -64,7 +64,7 @@ __all__ = [
     "get_ocr_engine",
     "read_text",
     "PostCorrector",
-    "CorrectionResult",
+    "Correction",
     "split_refdes_and_spec",
     "compute_weighted_levenshtein",
     "read_text_with_orthogonal_rotations",

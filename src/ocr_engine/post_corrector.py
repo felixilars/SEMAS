@@ -1,8 +1,12 @@
 """
 OCR Post-Correction and Lexicon Cross-Matching Engine
 ======================================================
-Matches OCR text against the RefDes of the parts list (lexicon D_BOM) with a weighted Levenshtein distance, then sorts each match into auto-linked, review queue or unresolved.
+Matches OCR text against the RefDes of the parts list (lexicon D_BOM) with a weighted Levenshtein distance, then sorts each match into the graph statuses auto, review or unresolved.
 """
+
+from typing import List, Optional
+
+from pydantic import BaseModel, Field
 
 # Substitution cost of characters a scan or the OCR often swaps; any other substitution costs 1
 OPTICAL_CONFUSION_COSTS = {
@@ -78,49 +82,35 @@ def compute_weighted_levenshtein(s1, s2):
         distance += FAMILY_CHANGE_COST
     return distance
 
-class CorrectionResult:
-    """ Container for reference designator post-correction outcome."""
+class Correction(BaseModel):
+    """ Outcome of matching one OCR text against the lexicon."""
 
-    def __init__(self, raw_text, extracted_refdes, spec_value, resolved_refdes, status, distance, confidence, candidates):
-        """ Initialize correction result container.
-
-        Args:
-          - raw_text (str) : Original raw text from OCR.
-          - extracted_refdes (str) : Normalized candidate reference designator.
-          - spec_value (str | None) : Attached electrical spec value.
-          - resolved_refdes (str) : Best matched target from dynamic lexicon.
-          - status (str) : HITL status ('AUTO_LINKED', 'REVIEW_QUEUE', 'UNRESOLVED').
-          - distance (float) : Weighted Levenshtein distance to resolved target.
-          - confidence (float) : Confidence score between 0.0 and 1.0.
-          - candidates (list) : List of candidate tuples (refdes, distance).
-        Returns: None.
-        """
-        self.raw_text = raw_text
-        self.extracted_refdes = extracted_refdes
-        self.spec_value = spec_value
-        self.resolved_refdes = resolved_refdes
-        self.status = status
-        self.distance = distance
-        self.confidence = confidence
-        self.candidates = candidates
+    raw_text: str
+    text: str = Field(..., description="RefDes as read, uppercase, spec removed")
+    spec: Optional[str] = None
+    ref_des: Optional[str] = Field(default=None, description="Closest lexicon entry; None without lexicon or text")
+    status: str = Field(..., description="One of STATUSES of the graph")
+    distance: Optional[float] = None
+    candidates: List[str] = Field(default_factory=list, description="Lexicon entries within the review threshold, best first")
 
 class PostCorrector:
-    """ Resolves OCR text against dynamic manual lexicons with 3-tier HITL triage."""
+    """ Matches OCR text against the lexicon and sorts the match into auto, review or unresolved."""
 
     def __init__(self, lexicon=None, auto_threshold=0.5, review_threshold=1.6, margin_threshold=0.4):
         """ Initialize post-corrector instance.
 
         Args:
-          - lexicon (set | list | None) : Set of valid component reference designators.
-          - auto_threshold (float) : Maximum distance for automatic linking.
-          - review_threshold (float) : Maximum distance for human review queue.
-          - margin_threshold (float) : Minimum margin between top 2 candidates for auto-link.
+          - lexicon (iterable | None) : RefDes of the parts list.
+          - auto_threshold (float) : Maximum distance for an automatic link.
+          - review_threshold (float) : Maximum distance for the review queue.
+          - margin_threshold (float) : Minimum distance gap to the second candidate for an automatic link.
         Returns: None.
         """
+        if not 0.0 <= auto_threshold <= review_threshold or margin_threshold < 0.0:
+            raise ValueError("Thresholds must satisfy 0 <= auto <= review and margin >= 0")
         self.auto_threshold = auto_threshold
         self.review_threshold = review_threshold
         self.margin_threshold = margin_threshold
-
         self.lexicon = []
         if lexicon:
             self.set_lexicon(lexicon)
@@ -135,50 +125,28 @@ class PostCorrector:
         self.lexicon = sorted(set(str(item).strip().upper() for item in lexicon_items) - {""})
 
     def resolve(self, raw_text):
-        """ Resolve noisy OCR text against the dynamic lexicon.
+        """ Match OCR text against the lexicon.
 
         Args:
-          - raw_text (str) : Input text from OCR engine.
-        Returns: CorrectionResult instance with resolved reference designator.
+          - raw_text (str) : Text read by the OCR engine.
+        Returns: Correction. An exact match is auto-linked; otherwise the closest entry is auto-linked only when it is within auto_threshold and the second entry is at least margin_threshold farther.
         """
-        clean_ref, spec_val = split_refdes_and_spec(raw_text)
+        text, spec = split_refdes_and_spec(raw_text)
+        if not text or not self.lexicon:
+            return Correction(raw_text=raw_text, text=text, spec=spec, status="unresolved")
+        if text in self.lexicon:
+            return Correction(raw_text=raw_text, text=text, spec=spec, ref_des=text, status="auto", distance=0.0, candidates=[text])
 
-        if not clean_ref:
-            return CorrectionResult(
-                raw_text, "", spec_val, "", "UNRESOLVED", 99.0, 0.0, []
-            )
+        # Equal distances are ordered by name so the result never depends on input order
+        scored = sorted((compute_weighted_levenshtein(text, target), target) for target in self.lexicon)
+        best_dist, best = scored[0]
+        margin = scored[1][0] - best_dist if len(scored) > 1 else float("inf")
 
-        # 1. Exact match fast path
-        if clean_ref in self.lexicon:
-            return CorrectionResult(
-                raw_text, clean_ref, spec_val, clean_ref, "AUTO_LINKED", 0.0, 1.0, [(clean_ref, 0.0)]
-            )
-
-        if not self.lexicon:
-            # Lexicon is empty; keep cleaned text as unverified
-            return CorrectionResult(
-                raw_text, clean_ref, spec_val, clean_ref, "UNRESOLVED", 0.0, 0.5, []
-            )
-
-        # 2. Rank the whole lexicon; equal distances are ordered by name so the result never depends on input order
-        scored = sorted(((compute_weighted_levenshtein(clean_ref, target), target) for target in self.lexicon))
-        top_candidates = [(target, dist) for dist, target in scored[:5]]
-
-        best_target, best_dist = top_candidates[0]
-        second_dist = top_candidates[1][1] if len(top_candidates) > 1 else 99.0
-
-        # Compute confidence: inverse normalized distance
-        conf = max(0.0, min(1.0, 1.0 - (best_dist / max(1.0, float(len(clean_ref))))))
-
-        # 3. Triage
-        margin = second_dist - best_dist
         if best_dist <= self.auto_threshold and margin >= self.margin_threshold:
-            status = "AUTO_LINKED"
+            status = "auto"
         elif best_dist <= self.review_threshold:
-            status = "REVIEW_QUEUE"
+            status = "review"
         else:
-            status = "UNRESOLVED"
-
-        return CorrectionResult(
-            raw_text, clean_ref, spec_val, best_target, status, best_dist, conf, top_candidates
-        )
+            status = "unresolved"
+        candidates = [target for dist, target in scored if dist <= self.review_threshold]
+        return Correction(raw_text=raw_text, text=text, spec=spec, ref_des=best, status=status, distance=best_dist, candidates=candidates)
