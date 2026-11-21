@@ -4,11 +4,6 @@ Unit Tests for Reference Designator Expander
 Tests range expansion, comma-delimited list expansion, prefix inheritance, and range safety thresholds.
 """
 
-import sys
-from pathlib import Path
-
-sys.path.append(str(Path(__file__).parent.parent))
-
 from src.layout.refdes_expander import expand_refdes_token
 
 def test_expand_hyphenated_range():

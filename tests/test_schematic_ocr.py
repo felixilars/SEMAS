@@ -5,11 +5,7 @@ Validates coordinate boundary clamping, text and specification splitting, multi-
 """
 
 import json
-from pathlib import Path
-import sys
 import numpy as np
-
-sys.path.append(str(Path(__file__).parent.parent))
 
 from src.ocr_engine.base import BaseOCREngine
 from src.ocr_engine.schematic_extractor import SchematicOCRExtractor
@@ -51,7 +47,6 @@ class MockSchematicOCREngine(BaseOCREngine):
 def test_schematic_extractor_export():
     """ Verify package export from ocr_engine."""
     assert ExportedExtractor is SchematicOCRExtractor
-
 
 def test_crop_box_boundary_clamping():
     """ Verify safe coordinate clamping and padding around image boundaries."""

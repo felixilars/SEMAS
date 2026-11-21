@@ -4,12 +4,6 @@ Unit Tests for Token Coalescing
 Validates horizontal merging of prefix-numeric pairs and bounds expansion.
 """
 
-import sys
-from pathlib import Path
-
-# Ensure repository root is on sys.path
-sys.path.append(str(Path(__file__).parent.parent))
-
 from src.layout.token_coalescer import (
     is_prefix_token,
     is_numeric_index_token,

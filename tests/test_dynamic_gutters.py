@@ -4,12 +4,7 @@ Unit Tests for Dynamic Gutters Algorithm
 Validates vertical projection histogram calculation and whitespace gutter isolation.
 """
 
-import sys
-from pathlib import Path
 import numpy as np
-
-# Ensure repository root is on sys.path
-sys.path.append(str(Path(__file__).parent.parent))
 
 from src.layout.gutter_detector import (
     compute_vertical_projection,
