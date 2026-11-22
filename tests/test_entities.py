@@ -71,3 +71,21 @@ def test_bom_rows_build_the_lexicon():
     graph.add_occurrence(occurrence("Q9", "schematic"))
     assert graph.lexicon() == ["C1", "R2"]
     assert graph.entities["R2"].value == "47k" and len(graph.entities["R2"].occurrences["bom"]) == 2
+
+def test_parts_list_row_without_box_is_kept():
+    """ The parser leaves the box empty when OCR gives none; the row still enters the lexicon."""
+    graph = ManualGraph(manual_id="Demo", device_model="Demo")
+    graph.add_bom_item(BOMItem(ref_des="R7", page_number=3))
+    assert graph.lexicon() == ["R7"]
+
+def test_schematic_or_pcb_occurrence_needs_a_box():
+    """ Outside the parts list an occurrence is a place on the page."""
+    with pytest.raises(ValidationError):
+        Occurrence(ref_des="R1", view="pcb", page_number=2)
+
+def test_only_unresolved_occurrence_may_have_no_refdes():
+    """ A box with no readable text is recorded as unresolved; linked or queued needs a RefDes."""
+    box = BBox(x1=0.1, y1=0.1, x2=0.2, y2=0.2)
+    assert Occurrence(ref_des="", view="pcb", page_number=2, bbox=box, status="unresolved").ref_des == ""
+    with pytest.raises(ValidationError):
+        Occurrence(ref_des="", view="pcb", page_number=2, bbox=box, status="review")

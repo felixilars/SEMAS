@@ -5,7 +5,7 @@ Pydantic v2 models of the recognition results: boxes in page-normalized coordina
 """
 
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
@@ -87,10 +87,10 @@ class BOMItem(BaseModel):
 class Occurrence(BaseModel):
     """ A RefDes found at one place of one view."""
 
-    ref_des: str = Field(..., min_length=1)
+    ref_des: str = Field(..., description="Empty only for an unresolved box with no readable text")
     view: str = Field(..., description="bom, schematic or pcb")
     page_number: int = Field(..., ge=1)
-    bbox: BBox
+    bbox: Optional[BBox] = Field(default=None, description="Required outside the parts list")
     raw_text: str = Field(default="", description="Text read by OCR before correction")
     confidence: float = Field(default=1.0, ge=0.0, le=1.0)
     status: str = Field(default="auto", description="auto (linked), review (queued) or unresolved")
@@ -117,6 +117,24 @@ class Occurrence(BaseModel):
         if v not in STATUSES:
             raise ValueError("Unknown status: " + str(v))
         return v
+
+    @model_validator(mode="after")
+    def check_required(self):
+        """ Refuse a schematic or PCB occurrence without a box, and a linked or queued one without a RefDes."""
+        if self.bbox is None and self.view != "bom":
+            raise ValueError("Occurrence in " + self.view + " needs a box")
+        if not self.ref_des and self.status != "unresolved":
+            raise ValueError("Occurrence with status " + self.status + " needs a RefDes")
+        return self
+
+class Reading(BaseModel):
+    """ Text read by OCR inside one detected box of a schematic or PCB page, before lexicon matching."""
+
+    view: Literal["schematic", "pcb"]
+    page_number: int = Field(..., ge=1)
+    bbox: BBox
+    raw_text: str = ""
+    confidence: float = Field(default=1.0, ge=0.0, le=1.0, description="Detector score of the box")
 
 class Entity(BaseModel):
     """ One component of the manual with its occurrences in each view."""
