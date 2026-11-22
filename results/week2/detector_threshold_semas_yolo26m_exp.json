@@ -1,0 +1,14 @@
+{
+  "weights": "runs/detect/semas_yolo26m_exp/weights/best.pt",
+  "data": "data/Roboflow/datasets/SEMAS_Components_Detection.v6-81_images_compo-spec.yolo26/data.yaml",
+  "classes": {
+    "compo_name": {
+      "conf": 0.368,
+      "f1": 0.8306
+    },
+    "spec_value": {
+      "conf": 0.178,
+      "f1": 0.62
+    }
+  }
+}

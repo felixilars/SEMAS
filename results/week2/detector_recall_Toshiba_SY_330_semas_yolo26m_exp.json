@@ -1,0 +1,319 @@
+{
+  "manual_id": "Toshiba_SY_330",
+  "weights": "runs/detect/semas_yolo26m_exp/weights/best.pt",
+  "conf": 0.368,
+  "iou_thresh": 0.5,
+  "modes": {
+    "full_page": {
+      "detections": 202,
+      "labels": 296,
+      "matched": 152,
+      "mode": {},
+      "recall_pct": 51.35,
+      "precision_pct": 75.25,
+      "pages": [
+        {
+          "view": "schematic",
+          "page": 2,
+          "detections": 5,
+          "labels": 22,
+          "matched": 4
+        },
+        {
+          "view": "schematic",
+          "page": 5,
+          "detections": 107,
+          "labels": 128,
+          "matched": 82
+        },
+        {
+          "view": "pcb",
+          "page": 6,
+          "detections": 90,
+          "labels": 146,
+          "matched": 66
+        }
+      ]
+    },
+    "slice_1024": {
+      "detections": 48,
+      "labels": 296,
+      "matched": 34,
+      "mode": {
+        "slice_size": 1024,
+        "overlap_ratio": 0.25,
+        "full_page_pass": false
+      },
+      "recall_pct": 11.49,
+      "precision_pct": 70.83,
+      "pages": [
+        {
+          "view": "schematic",
+          "page": 2,
+          "detections": 6,
+          "labels": 22,
+          "matched": 1
+        },
+        {
+          "view": "schematic",
+          "page": 5,
+          "detections": 18,
+          "labels": 128,
+          "matched": 15
+        },
+        {
+          "view": "pcb",
+          "page": 6,
+          "detections": 24,
+          "labels": 146,
+          "matched": 18
+        }
+      ]
+    },
+    "slice_1024+full_page": {
+      "detections": 222,
+      "labels": 296,
+      "matched": 159,
+      "mode": {
+        "slice_size": 1024,
+        "overlap_ratio": 0.25,
+        "full_page_pass": true
+      },
+      "recall_pct": 53.72,
+      "precision_pct": 71.62,
+      "pages": [
+        {
+          "view": "schematic",
+          "page": 2,
+          "detections": 11,
+          "labels": 22,
+          "matched": 5
+        },
+        {
+          "view": "schematic",
+          "page": 5,
+          "detections": 111,
+          "labels": 128,
+          "matched": 83
+        },
+        {
+          "view": "pcb",
+          "page": 6,
+          "detections": 100,
+          "labels": 146,
+          "matched": 71
+        }
+      ]
+    },
+    "slice_2048": {
+      "detections": 207,
+      "labels": 296,
+      "matched": 159,
+      "mode": {
+        "slice_size": 2048,
+        "overlap_ratio": 0.25,
+        "full_page_pass": false
+      },
+      "recall_pct": 53.72,
+      "precision_pct": 76.81,
+      "pages": [
+        {
+          "view": "schematic",
+          "page": 2,
+          "detections": 16,
+          "labels": 22,
+          "matched": 13
+        },
+        {
+          "view": "schematic",
+          "page": 5,
+          "detections": 110,
+          "labels": 128,
+          "matched": 87
+        },
+        {
+          "view": "pcb",
+          "page": 6,
+          "detections": 81,
+          "labels": 146,
+          "matched": 59
+        }
+      ]
+    },
+    "slice_2048+full_page": {
+      "detections": 283,
+      "labels": 296,
+      "matched": 201,
+      "mode": {
+        "slice_size": 2048,
+        "overlap_ratio": 0.25,
+        "full_page_pass": true
+      },
+      "recall_pct": 67.91,
+      "precision_pct": 71.02,
+      "pages": [
+        {
+          "view": "schematic",
+          "page": 2,
+          "detections": 16,
+          "labels": 22,
+          "matched": 13
+        },
+        {
+          "view": "schematic",
+          "page": 5,
+          "detections": 136,
+          "labels": 128,
+          "matched": 98
+        },
+        {
+          "view": "pcb",
+          "page": 6,
+          "detections": 131,
+          "labels": 146,
+          "matched": 90
+        }
+      ]
+    },
+    "slice_2480": {
+      "detections": 210,
+      "labels": 296,
+      "matched": 164,
+      "mode": {
+        "slice_size": 2480,
+        "overlap_ratio": 0.25,
+        "full_page_pass": false
+      },
+      "recall_pct": 55.41,
+      "precision_pct": 78.1,
+      "pages": [
+        {
+          "view": "schematic",
+          "page": 2,
+          "detections": 19,
+          "labels": 22,
+          "matched": 15
+        },
+        {
+          "view": "schematic",
+          "page": 5,
+          "detections": 118,
+          "labels": 128,
+          "matched": 87
+        },
+        {
+          "view": "pcb",
+          "page": 6,
+          "detections": 73,
+          "labels": 146,
+          "matched": 62
+        }
+      ]
+    },
+    "slice_2480+full_page": {
+      "detections": 279,
+      "labels": 296,
+      "matched": 201,
+      "mode": {
+        "slice_size": 2480,
+        "overlap_ratio": 0.25,
+        "full_page_pass": true
+      },
+      "recall_pct": 67.91,
+      "precision_pct": 72.04,
+      "pages": [
+        {
+          "view": "schematic",
+          "page": 2,
+          "detections": 20,
+          "labels": 22,
+          "matched": 15
+        },
+        {
+          "view": "schematic",
+          "page": 5,
+          "detections": 140,
+          "labels": 128,
+          "matched": 98
+        },
+        {
+          "view": "pcb",
+          "page": 6,
+          "detections": 119,
+          "labels": 146,
+          "matched": 88
+        }
+      ]
+    },
+    "slice_3505": {
+      "detections": 198,
+      "labels": 296,
+      "matched": 162,
+      "mode": {
+        "slice_size": 3505,
+        "overlap_ratio": 0.25,
+        "full_page_pass": false
+      },
+      "recall_pct": 54.73,
+      "precision_pct": 81.82,
+      "pages": [
+        {
+          "view": "schematic",
+          "page": 2,
+          "detections": 10,
+          "labels": 22,
+          "matched": 8
+        },
+        {
+          "view": "schematic",
+          "page": 5,
+          "detections": 118,
+          "labels": 128,
+          "matched": 92
+        },
+        {
+          "view": "pcb",
+          "page": 6,
+          "detections": 70,
+          "labels": 146,
+          "matched": 62
+        }
+      ]
+    },
+    "slice_3505+full_page": {
+      "detections": 256,
+      "labels": 296,
+      "matched": 190,
+      "mode": {
+        "slice_size": 3505,
+        "overlap_ratio": 0.25,
+        "full_page_pass": true
+      },
+      "recall_pct": 64.19,
+      "precision_pct": 74.22,
+      "pages": [
+        {
+          "view": "schematic",
+          "page": 2,
+          "detections": 10,
+          "labels": 22,
+          "matched": 8
+        },
+        {
+          "view": "schematic",
+          "page": 5,
+          "detections": 134,
+          "labels": 128,
+          "matched": 97
+        },
+        {
+          "view": "pcb",
+          "page": 6,
+          "detections": 112,
+          "labels": 146,
+          "matched": 85
+        }
+      ]
+    }
+  }
+}
