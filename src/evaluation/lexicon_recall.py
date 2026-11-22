@@ -17,8 +17,7 @@ from pathlib import Path
 
 import cv2
 
-from src.evaluation.evaluate_graph import GT_DIR
-from src.evaluation.ground_truth import load_ground_truth
+from src.evaluation.ground_truth import GT_DIR, load_ground_truth
 from src.graph.entities import ManualGraph
 from src.ingestion.manifest import find_manual_dir, get_manual_entry, page_image_name
 from src.layout.bom_parser import BOMTableParser

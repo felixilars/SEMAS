@@ -12,6 +12,10 @@ from typing import Dict, List, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from src.ingestion.manifest import PROJECT_ROOT
+
+GT_DIR = PROJECT_ROOT / "data" / "ground_truth"
+
 COMPONENT_TYPES = (
     "Resistor", "Capacitor", "Transistor", "Diode", "Integrated Circuit", "Inductor",
     "Potentiometer", "Transformer", "Fuse", "Switch", "Test Point", "Connector",

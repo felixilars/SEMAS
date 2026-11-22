@@ -18,12 +18,11 @@ from pathlib import Path
 
 from PIL import Image
 
-from src.evaluation.ground_truth import load_ground_truth
+from src.evaluation.ground_truth import GT_DIR, load_ground_truth
 from src.evaluation.metrics import compute_iou, precision_recall_f1
 from src.graph.entities import VIEWS, BBox, ManualGraph
-from src.ingestion.manifest import PROJECT_ROOT, find_manual_dir
+from src.ingestion.manifest import find_manual_dir
 
-GT_DIR = PROJECT_ROOT / "data" / "ground_truth"
 PAGE_NUMBER = re.compile(r"_page_(\d+)\.png$")
 
 def page_sizes(manual_dir):

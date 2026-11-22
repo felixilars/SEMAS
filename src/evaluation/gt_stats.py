@@ -12,10 +12,9 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from src.evaluation.ground_truth import load_all_ground_truth
-from src.ingestion.manifest import PAGE_ROLES, PROJECT_ROOT, get_manual_entry
+from src.evaluation.ground_truth import GT_DIR, load_all_ground_truth
+from src.ingestion.manifest import PAGE_ROLES, get_manual_entry
 
-GT_DIR = PROJECT_ROOT / "data" / "ground_truth"
 VIEW_TESTS = {"bom": "has_bom", "schematic": "has_schematic", "pcb": "has_pcb"}
 VIEW_PAGES = {"bom": "page_bom", "schematic": "page_schema", "pcb": "page_pcb"}
 
