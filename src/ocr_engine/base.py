@@ -20,6 +20,15 @@ class BaseOCREngine(ABC):
         """
         pass
 
+    def read_texts(self, crops):
+        """ Recognize a list of crops; engines that batch override this.
+
+        Args:
+          - crops (list) : Image arrays.
+        Returns: List of (text, confidence) tuples, in the order of the crops.
+        """
+        return [self.read_text(crop) for crop in crops]
+
     @abstractmethod
     def extract_text_boxes(self, image_np):
         """ Extract bounding boxes, text tokens, and confidence scores from an uncropped image.

@@ -1,0 +1,191 @@
+{
+  "manual_id": "Toshiba_SY_330",
+  "weights": "runs/detect/semas_yolo26l_v8/weights/best.pt",
+  "conf": 0.306,
+  "detection_mode": {
+    "slice_size": 3505,
+    "overlap_ratio": 0.25,
+    "full_page_pass": true
+  },
+  "lexicon_size": 149,
+  "matched_boxes": 259,
+  "outcomes": {
+    "auto_right": 235,
+    "auto_wrong": 0,
+    "review_with_truth": 4,
+    "review_without_truth": 7,
+    "unresolved": 13
+  },
+  "auto_right_pct": 90.73,
+  "detect_and_read_seconds": 206.8,
+  "errors": [
+    {
+      "view": "schematic",
+      "page": 2,
+      "truth": "IC002",
+      "text": "IC OO2-A",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 2,
+      "truth": "IC01",
+      "text": "ICOI-A",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 2,
+      "truth": "S002",
+      "text": "SO02-A",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 2,
+      "truth": "S001",
+      "text": "SOOI-A",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 2,
+      "truth": "VR02",
+      "text": "VRO2-A",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 2,
+      "truth": "IC02",
+      "text": "IC O2-B",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "VR05",
+      "text": "VR05-A",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "C60",
+      "text": "090",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "D08",
+      "text": "DO8",
+      "outcome": "review_without_truth"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "D103",
+      "text": "DIO3",
+      "outcome": "review_without_truth"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "C102",
+      "text": "CIC2",
+      "outcome": "review_with_truth"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "VR04",
+      "text": "VR04-A",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "D09",
+      "text": "D 0 9",
+      "outcome": "review_without_truth"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "D07",
+      "text": "D07",
+      "outcome": "review_without_truth"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "VR03",
+      "text": "VRO3-A",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "C03",
+      "text": "CQ3",
+      "outcome": "review_with_truth"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "C39",
+      "text": "\u672cC39",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "C52",
+      "text": "\u672cC52",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "schematic",
+      "page": 5,
+      "truth": "C54",
+      "text": "C54+",
+      "outcome": "review_with_truth"
+    },
+    {
+      "view": "pcb",
+      "page": 6,
+      "truth": "D09",
+      "text": "D09",
+      "outcome": "review_without_truth"
+    },
+    {
+      "view": "pcb",
+      "page": 6,
+      "truth": "S001",
+      "text": "100S",
+      "outcome": "unresolved"
+    },
+    {
+      "view": "pcb",
+      "page": 6,
+      "truth": "D08",
+      "text": "D08",
+      "outcome": "review_without_truth"
+    },
+    {
+      "view": "pcb",
+      "page": 6,
+      "truth": "C04",
+      "text": "TC04",
+      "outcome": "review_without_truth"
+    },
+    {
+      "view": "pcb",
+      "page": 6,
+      "truth": "R31",
+      "text": "R3",
+      "outcome": "review_with_truth"
+    }
+  ]
+}
