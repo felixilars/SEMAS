@@ -1,7 +1,7 @@
 # Ground truth splits and their use
 
 The split of each manual is recorded in `data/manifests/manuals.json`. Counts below come
-from `python -m src.evaluation.gt_stats --out results/week1/gt_stats.json`.
+from `python -m src.evaluation.gt_stats --out results/gt_stats.json`.
 
 | Manual | Split | Components | Tri-sync candidates |
 |---|---|---|---|

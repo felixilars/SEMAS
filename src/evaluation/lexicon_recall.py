@@ -8,7 +8,7 @@ Reads the parts list pages of a manual with the OCR engine and the table parser,
 - precision: share of the lexicon that names a component of the ground truth.
 
 Usage:
-  python -m src.evaluation.lexicon_recall --manual Toshiba_SY_330 --out results/week1/lexicon_Toshiba_SY_330.json
+  python -m src.evaluation.lexicon_recall --manual Toshiba_SY_330 --out results/lexicon_Toshiba_SY_330.json
 """
 
 import argparse

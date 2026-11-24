@@ -4,7 +4,7 @@ Ground Truth Statistics
 Counts per manual: components, components annotated in each view, tri-sync candidates (annotated in the parts list, the schematic and the PCB) and pages used. A tri-sync candidate is the denominator of T_link, so only components present in the three views count.
 
 Usage:
-  python -m src.evaluation.gt_stats --out results/week1/gt_stats.json
+  python -m src.evaluation.gt_stats --out results/gt_stats.json
 """
 
 import argparse
