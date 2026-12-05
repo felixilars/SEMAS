@@ -43,3 +43,12 @@ Les résultats d'évaluation sont écrits en JSON dans `results/`.
 | `src/graph/` | Modèle de données |
 | `src/evaluation/` | Vérité terrain, métriques, scripts d'évaluation |
 | `tools/` | Diagnostics visuels |
+
+## Documentation
+
+Les commentaires au format "Google-style" de chaque module et fonction permettent de créer une documentation
+dans le dossier `./doc/api`, ouvrable dans le navigateur.
+
+```bash
+pdoc3 --html ./src -o ./doc/api
+```
